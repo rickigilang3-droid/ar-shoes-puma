@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { formatPrice } from '../data/products';
+import { getLegitCheckGuide } from '../data/legitCheckGuides';
 
 function getColorwayDescription(color) {
   if (!color) return '';
@@ -30,11 +31,37 @@ function ShoeEducationFacts({
   onBuyNow,
   infoCardRef,
   selectedPartTitleRef,
+  viewMode = 'photo',
+  onRequestScanner,
 }) {
-  const [activeTab, setActiveTab] = useState('part'); // 'part' | 'guide' | 'specs'
+  const [activeTab, setActiveTab] = useState('part'); // 'part' | 'guide' | 'specs' | 'legit'
   const [selectedSize, setSelectedSize] = useState(null);
   const [isAddedFeedback, setIsAddedFeedback] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [checkedIds, setCheckedIds] = useState([]);
+
+  const legitGuide = getLegitCheckGuide(shoe.id);
+  const totalChecks = legitGuide?.checks?.length || 0;
+  const checkedCount = checkedIds.length;
+  const checkProgress = totalChecks > 0 ? Math.round((checkedCount / totalChecks) * 100) : 0;
+
+  const toggleCheckItem = (id, partId) => {
+    setCheckedIds((current) => (
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+    ));
+    if (partId && viewMode === '3d') {
+      onSelectPart?.(partId);
+    }
+  };
+
+  const handleFocusPart3D = (partId) => {
+    if (!partId) return;
+    if (viewMode === '3d') {
+      onSelectPart?.(partId);
+    } else {
+      onRequestScanner?.();
+    }
+  };
 
   const handleAddToCart = () => {
     if (!shoe.price) return;
@@ -282,7 +309,7 @@ function ShoeEducationFacts({
         
       </div>
 
-      {/* 4. Tab Navigation (Detail Bagian | Panduan Edukasi | Spesifikasi) */}
+      {/* 4. Tab Navigation (Detail Bagian | Edukasi Siluet | Spesifikasi | Asli vs KW) */}
       <div className="shoe-tabs-nav" role="tablist" aria-label="Navigasi edukasi">
         <button
           type="button"
@@ -311,6 +338,17 @@ function ShoeEducationFacts({
         >
           <span>03</span> SPESIFIKASI
         </button>
+        {legitGuide && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'legit'}
+            className={`shoe-tab-btn shoe-tab-legit ${activeTab === 'legit' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('legit')}
+          >
+            <span>04</span> ASLI VS KW
+          </button>
+        )}
       </div>
 
       {/* 5. Tab Content Panel */}
@@ -443,6 +481,106 @@ function ShoeEducationFacts({
                 </div>
               ))}
             </dl>
+          </div>
+        )}
+
+        {/* Tab 4: Legit Check (Asli vs KW) */}
+        {activeTab === 'legit' && legitGuide && (
+          <div className="shoe-tab-pane is-active shoe-legit-pane" role="tabpanel">
+            <div className="shoe-pane-header">
+              <span className="store-eyebrow">PANDUAN LEGIT CHECK MANDIRI</span>
+              <h3>Ciri Asli vs Indikasi KW</h3>
+              <p className="shoe-part-education-hint">
+                Centang poin yang cocok dengan sepatu fisik Anda. {viewMode === '3d' ? 'Klik Fokus 3D untuk mengarahkan kamera ke titik tersebut.' : 'Scan barcode produk jika ingin melihat referensi titik tersebut di model 3D.'}
+              </p>
+            </div>
+
+            {/* Progress & Verdict Summary */}
+            <div className="legit-score-card">
+              <div className="legit-score-top">
+                <div>
+                  <span className="legit-score-label">SKOR PENGECEKAN</span>
+                  <strong>{checkedCount} / {totalChecks} poin sesuai ciri asli</strong>
+                </div>
+                <span className={`legit-verdict-pill ${checkedCount === totalChecks ? 'is-pass' : checkedCount > 0 ? 'is-partial' : ''}`}>
+                  {checkedCount === totalChecks
+                    ? '✓ Sesuai Ciri Asli'
+                    : checkedCount >= 3
+                      ? 'Sebagian Sesuai'
+                      : checkedCount > 0
+                        ? 'Periksa Ulang'
+                        : 'Belum Dicek'}
+                </span>
+              </div>
+              <div className="legit-progress-track" aria-hidden="true">
+                <div className="legit-progress-fill" style={{ width: `${checkProgress}%` }} />
+              </div>
+              {checkedCount > 0 && (
+                <button
+                  type="button"
+                  className="legit-reset-btn"
+                  onClick={() => setCheckedIds([])}
+                >
+                  Reset checklist
+                </button>
+              )}
+            </div>
+
+            {/* SKU Box & Tag Verification Tip */}
+            <div className="legit-sku-tip-box">
+              <span className="legit-sku-tag">🏷️ CEK SKU BOX & TAG LIDAH</span>
+              <p>{legitGuide.skuHint}</p>
+            </div>
+
+            {/* Interactive Checklist Cards */}
+            <div className="legit-checks-list">
+              {legitGuide.checks.map((item, idx) => {
+                const isChecked = checkedIds.includes(item.id);
+                return (
+                  <article
+                    key={item.id}
+                    className={`legit-check-card ${isChecked ? 'is-checked' : ''}`}
+                  >
+                    <div className="legit-check-header">
+                      <label className="legit-checkbox-label">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => toggleCheckItem(item.id, item.partId)}
+                        />
+                        <span className="legit-check-num">0{idx + 1}</span>
+                        <strong>{item.title}</strong>
+                      </label>
+                      {item.partId && (
+                        <button
+                          type="button"
+                          className="legit-focus-3d-btn"
+                          onClick={() => handleFocusPart3D(item.partId)}
+                          title={viewMode === '3d' ? 'Arahkan kamera 3D ke bagian ini' : 'Scan barcode untuk membuka model 3D'}
+                        >
+                          {viewMode === '3d' ? '🔍 Fokus 3D' : '📷 Cek di 3D'}
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="legit-compare-cols">
+                      <div className="legit-col is-authentic">
+                        <span className="legit-col-badge">✓ Ciri Asli</span>
+                        <p>{item.authentic}</p>
+                      </div>
+                      <div className="legit-col is-fake">
+                        <span className="legit-col-badge">✕ Indikasi KW</span>
+                        <p>{item.fake}</p>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <p className="shoe-part-source-note">
+              Catatan: Panduan ini adalah referensi edukasi pengecekan mandiri untuk membantu mengamati detail fisik sepatu, bukan sertifikat keaslian resmi.
+            </p>
           </div>
         )}
       </div>

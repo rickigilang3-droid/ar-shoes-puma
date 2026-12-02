@@ -178,6 +178,10 @@ function ShoeBarcodeCard({ shoe, onOpenScanner }) {
         </button>
       </div>
 
+      <div className="shoe-barcode-sku-check">
+        <strong>🔍 Cek Keaslian SKU ({barcode.sku}):</strong> Pastikan nomor SKU di stiker box sama persis dengan label di dalam lidah sepatu, font tercetak tajam, dan spasi rapi.
+      </div>
+
       <div className="shoe-barcode-footer-note">
         <small>
           🔒 <strong>Akses 3D Terkunci:</strong> Model 3D interaktif 360° hanya dapat diakses dengan memindai QR Code / Barcode produk ini menggunakan kamera HP Anda.

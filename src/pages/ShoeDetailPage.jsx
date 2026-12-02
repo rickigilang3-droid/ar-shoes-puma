@@ -284,6 +284,8 @@ function ShoeDetailPage({ shoe, onBack, onCompare, onAddToCart, onBuyNow, onStar
             onBuyNow={onBuyNow}
             infoCardRef={infoCardRef}
             selectedPartTitleRef={selectedPartTitleRef}
+            viewMode={viewMode}
+            onRequestScanner={() => setIsScannerOpen(true)}
           />
         </div>
       </section>
