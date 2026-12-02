@@ -1,7 +1,56 @@
 import React, { useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
+import {
+  BarcodeFormat,
+  BinaryBitmap,
+  DecodeHintType,
+  HybridBinarizer,
+  MultiFormatReader,
+  RGBLuminanceSource,
+} from '@zxing/library';
 import { shoes } from '../data/products';
 import { PRODUCT_BARCODES } from '../data/productBarcodes';
+
+const zxingHints = new Map([
+  [
+    DecodeHintType.POSSIBLE_FORMATS,
+    [
+      BarcodeFormat.CODE_128,
+      BarcodeFormat.CODE_39,
+      BarcodeFormat.EAN_13,
+      BarcodeFormat.EAN_8,
+      BarcodeFormat.UPC_A,
+      BarcodeFormat.QR_CODE,
+    ],
+  ],
+  [DecodeHintType.TRY_HARDER, true],
+]);
+
+function decodeFromImageData(imageData, tryInvertQR = false) {
+  const qr = jsQR(imageData.data, imageData.width, imageData.height, {
+    inversionAttempts: tryInvertQR ? 'attemptBoth' : 'dontInvert',
+  });
+  if (qr && qr.data) return qr.data;
+
+  try {
+    const lum = new Uint8ClampedArray(imageData.width * imageData.height);
+    const d = imageData.data;
+    for (let i = 0; i < lum.length; i += 1) {
+      const idx = i * 4;
+      lum[i] = Math.round(0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2]);
+    }
+    const source = new RGBLuminanceSource(lum, imageData.width, imageData.height);
+    const bitmap = new BinaryBitmap(new HybridBinarizer(source));
+    const reader = new MultiFormatReader();
+    reader.setHints(zxingHints);
+    const result = reader.decode(bitmap);
+    if (result) return result.getText();
+  } catch {
+    // No 1D/2D barcode found in this frame
+  }
+
+  return null;
+}
 
 function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }) {
   const videoRef = useRef(null);
@@ -116,13 +165,11 @@ function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }) {
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const code = jsQR(imageData.data, imageData.width, imageData.height, {
-        inversionAttempts: 'dontInvert',
-      });
+      const detectedCode = decodeFromImageData(imageData, false);
 
-      if (code && code.data) {
-        handleCodeDetected(code.data);
-        return; // stop loop on success
+      if (detectedCode) {
+        const matched = handleCodeDetected(detectedCode);
+        if (matched) return; // stop loop only when matched to a catalog shoe
       }
 
       animFrameRef.current = requestAnimationFrame(scanFrame);
@@ -133,25 +180,26 @@ function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }) {
 
   // Decode code string into shoe object
   const handleCodeDetected = (rawCode) => {
-    if (isProcessing) return;
-    setIsProcessing(true);
+    if (isProcessing) return false;
 
+    const cleanCode = String(rawCode || '').trim();
+    const upperCode = cleanCode.toUpperCase();
     let matchedShoe = null;
 
     // 1. Check if it's a URL like /shoe/nike-air-force-1 or contains ?view=3d
-    const matchShoePath = rawCode.match(/\/shoe\/([^/?#]+)/);
+    const matchShoePath = cleanCode.match(/\/shoe\/([^/?#]+)/);
     if (matchShoePath) {
       const id = decodeURIComponent(matchShoePath[1]);
       matchedShoe = shoes.find((s) => s.id === id);
     }
 
-    // 2. Check by SKU, Barcode Number, or ID
+    // 2. Check by SKU, Barcode Number, or ID (case-insensitive)
     if (!matchedShoe) {
       for (const [shoeId, info] of Object.entries(PRODUCT_BARCODES)) {
         if (
-          rawCode.includes(info.sku) ||
-          rawCode.includes(info.barcodeNumber) ||
-          rawCode.includes(shoeId)
+          upperCode.includes(info.sku.toUpperCase()) ||
+          cleanCode.includes(info.barcodeNumber) ||
+          cleanCode.toLowerCase().includes(shoeId.toLowerCase())
         ) {
           matchedShoe = shoes.find((s) => s.id === shoeId);
           break;
@@ -159,11 +207,20 @@ function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }) {
       }
     }
 
-    // 3. Fallback: match by partial name or default to first shoe
+    // 3. Fallback: match by shoe id or name
     if (!matchedShoe) {
-      matchedShoe = shoes.find((s) => rawCode.toLowerCase().includes(s.id.toLowerCase())) || shoes[0];
+      const lowerCode = cleanCode.toLowerCase();
+      matchedShoe = shoes.find(
+        (s) => lowerCode.includes(s.id.toLowerCase()) || lowerCode.includes(s.name.toLowerCase())
+      );
     }
 
+    if (!matchedShoe) {
+      setScanMessage(`⚠️ Kode "${cleanCode}" terbaca, namun tidak cocok dengan SKU sepatu di katalog.`);
+      return false;
+    }
+
+    setIsProcessing(true);
     setDetectedShoe(matchedShoe);
 
     // Audio/haptic feedback
@@ -175,6 +232,7 @@ function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }) {
       onScanSuccess(matchedShoe.id);
       onClose();
     }, 1000);
+    return true;
   };
 
   // Handle photo capture from Native Camera or Gallery
@@ -207,7 +265,7 @@ function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }) {
             }
           }
 
-          // 2. Fallback to jsQR
+          // 2. Fallback to jsQR + ZXing MultiFormatReader (Code 128, EAN-13, Code 39, QR)
           if (!detected) {
             const canvas = document.createElement('canvas');
             canvas.width = img.width;
@@ -215,12 +273,7 @@ function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }) {
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
             ctx.drawImage(img, 0, 0);
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const qr = jsQR(imgData.data, imgData.width, imgData.height, {
-              inversionAttempts: 'attemptBoth',
-            });
-            if (qr && qr.data) {
-              detected = qr.data;
-            }
+            detected = decodeFromImageData(imgData, true);
           }
 
           setPhotoScanning(false);

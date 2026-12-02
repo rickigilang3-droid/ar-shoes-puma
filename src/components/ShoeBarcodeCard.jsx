@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { getBarcodeInfo } from '../data/productBarcodes';
+import { encodeCode128B } from '../utils/code128';
 
 function ShoeBarcodeCard({ shoe, onOpenScanner }) {
   const barcode = getBarcodeInfo(shoe.id);
@@ -12,6 +13,9 @@ function ShoeBarcodeCard({ shoe, onOpenScanner }) {
   // Target direct URL to unlock 3D model
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const qrUrl = `${origin}/shoe/${shoe.id}?view=3d`;
+
+  // Real Code 128B encoding of the shoe's SKU (scannable by ZXing / BarcodeDetector)
+  const code128 = useMemo(() => encodeCode128B(barcode.sku, 12), [barcode.sku]);
 
   // Generate real scannable QR Code image
   useEffect(() => {
@@ -45,12 +49,6 @@ function ShoeBarcodeCard({ shoe, onOpenScanner }) {
       });
     }
   };
-
-  // SVG representation of Code 128 Barcode bars
-  const barcodeBars = [
-    3, 1, 1, 2, 2, 1, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 2, 1,
-    1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 2, 3, 1, 1, 2, 2, 1, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 2, 2, 1,
-  ];
 
   return (
     <div className="shoe-barcode-card">
@@ -131,24 +129,30 @@ function ShoeBarcodeCard({ shoe, onOpenScanner }) {
         </div>
       ) : (
         <div className="shoe-barcode-graphic-box">
-          <svg className="shoe-barcode-svg" viewBox="0 0 260 70" preserveAspectRatio="none">
+          <svg
+            className="shoe-barcode-svg"
+            viewBox={`0 0 ${code128.totalWidth} 76`}
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label={`Barcode Code 128 SKU ${barcode.sku}`}
+          >
+            <rect width={code128.totalWidth} height="76" fill="#ffffff" />
             <g fill="#0f172a">
-              {barcodeBars.map((width, idx) => {
-                const xPos = idx * 4;
-                return <rect key={idx} x={xPos} y="0" width={width} height="52" />;
-              })}
+              {code128.bars.map((bar, idx) => (
+                <rect key={idx} x={bar.x} y="4" width={bar.width} height="52" />
+              ))}
             </g>
             <text
-              x="130"
-              y="66"
+              x={code128.totalWidth / 2}
+              y="70"
               textAnchor="middle"
               fill="#0f172a"
-              fontSize="10"
+              fontSize="9"
               fontFamily="monospace"
-              letterSpacing="2"
+              letterSpacing="1.5"
               fontWeight="bold"
             >
-              {barcode.barcodeNumber}
+              {barcode.sku} · {barcode.barcodeNumber}
             </text>
           </svg>
         </div>

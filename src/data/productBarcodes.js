@@ -41,22 +41,22 @@ export const PRODUCT_BARCODES = {
     label: 'Puma Vintage Sneaker',
     colorway: 'Vintage Cream',
   },
-  'adidas_running_green': {
+  'adidas-running-green': {
     sku: 'EG0692',
     barcodeNumber: '406205892108',
     label: 'Adidas Running Green',
     colorway: 'Active Green / White',
   },
-  'vans_photogrammetry': {
+  'vans-photogrammetry': {
     sku: 'VN000D3HY28',
     barcodeNumber: '190289892109',
-    label: 'Vans Sk8-Hi Pro',
+    label: 'Vans Low-Top Side Stripe',
     colorway: 'Black / White',
   },
-  'vans_classic': {
+  'vans-classic': {
     sku: 'VN000EYEBLK',
     barcodeNumber: '190289892110',
-    label: 'Vans Classic Slip-On',
+    label: 'Vans Checkerboard Sneaker',
     colorway: 'Checkerboard Black / White',
   },
   'adidas-yeezy-boost-350-v2': {
