@@ -110,8 +110,8 @@ const YEEZY_350_COLORS = [
   {
     name: 'Rust Stripe',
     hex: '#8d8581',
-    accentHex: '#fa604e',
-    textureUrl: '/models/textures/yeezy_rust_stripe.jpg?v=1',
+    accentHex: '#e6582e',
+    textureUrl: '/models/textures/yeezy_rust_stripe.jpg?v=2',
   },
   {
     name: 'Core Black',

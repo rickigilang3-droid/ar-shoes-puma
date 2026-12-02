@@ -99,7 +99,11 @@ const smooth = (e0, e1, x) => { const t = clamp01((x - e0) / (e1 - e0)); return 
 const ramp = (dark, light, t) => [0, 1, 2].map((i) => lerp(dark[i], light[i], t));
 
 const COLORWAYS = {
-  yeezy_rust_stripe: null, // original photogrammetry colors
+  yeezy_rust_stripe: {
+    knit: [hex('#323030'), hex('#a6a09a')],
+    stripe: [hex('#8c2b12'), hex('#e6582e')],
+    sole: [hex('#969088'), hex('#e0dcd4')],
+  },
   yeezy_core_black: {
     knit: [hex('#08080a'), hex('#46464c')],
     stripe: [hex('#16161a'), hex('#4a4a52')],
