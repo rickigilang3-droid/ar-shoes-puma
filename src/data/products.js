@@ -869,13 +869,43 @@ export const shoes = [
     sizeChartUrl: 'https://www.vans.com/en-us/help/size-charts.html',
     modelColors: [
       {
-        name: 'As photographed',
+        name: 'Black / White',
         hex: '#252525',
         accentHex: '#e9e3d2',
-        modelUrl: '/models/vans_photogrammetry.glb',
+        textureUrl: '/models/textures/vans_photo_black.jpg?v=1',
+      },
+      {
+        name: 'Navy / White',
+        hex: '#1c3259',
+        accentHex: '#e9e3d2',
+        textureUrl: '/models/textures/vans_photo_navy.jpg?v=1',
+      },
+      {
+        name: 'Burgundy / White',
+        hex: '#6e1d2e',
+        accentHex: '#e9e3d2',
+        textureUrl: '/models/textures/vans_photo_burgundy.jpg?v=1',
+      },
+      {
+        name: 'Forest Green / White',
+        hex: '#1d4d35',
+        accentHex: '#e9e3d2',
+        textureUrl: '/models/textures/vans_photo_green.jpg?v=1',
+      },
+      {
+        name: 'Racing Red / White',
+        hex: '#a81c24',
+        accentHex: '#e9e3d2',
+        textureUrl: '/models/textures/vans_photo_red.jpg?v=1',
+      },
+      {
+        name: 'Royal Blue / White',
+        hex: '#1f4ea3',
+        accentHex: '#e9e3d2',
+        textureUrl: '/models/textures/vans_photo_royal.jpg?v=1',
       },
     ],
-    modelColorNote: 'Model ditampilkan dalam tekstur hasil photogrammetry sebagaimana disediakan. Warna tidak dapat diubah pada pilihan ini.',
+    modelColorNote: 'Pilihan warna upper kanvas/suede dengan side stripe, tali, dan foxing putih klasik serta waffle outsole.',
     description:
       'Pemindaian ini menampilkan sepatu low-top Vans dengan side stripe. Sebagai konteks merek, lini Vans Classic dikenal lewat konstruksi vulkanisasi dan waffle rubber outsole untuk gaya skate maupun penggunaan harian. Model dibuat dengan photogrammetry sehingga detail kecil dapat tampak tidak rata atau menyatu; file sumber tidak mengidentifikasi nama seri, SKU, atau ukuran, jadi spesifikasi varian tidak dapat dipastikan dari aset ini.',
     learningGuide: [
