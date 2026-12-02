@@ -104,16 +104,33 @@ const VANS_CLASSIC_COLORS = [
   { name: 'Sand', hex: '#b5a68a', accentHex: '#594c3b' },
 ];
 
+// Tekstur tiap colorway dihasilkan dari atlas GLB asli (scripts/generate-yeezy-textures.js):
+// upper knit, stripe samping, dan sol Boost diwarnai terpisah agar warna akurat.
 const YEEZY_350_COLORS = [
   {
     name: 'Rust Stripe',
-    hex: '#ffffff',
+    hex: '#8d8581',
     accentHex: '#fa604e',
-    modelUrl: '/models/adidas_yeezy_boost_350_v2.glb',
+    textureUrl: '/models/textures/yeezy_rust_stripe.jpg?v=1',
   },
-  { name: 'Core Black', hex: '#343238', accentHex: '#101012' },
-  { name: 'Stone', hex: '#b8ad9c', accentHex: '#817665' },
-  { name: 'Blue Grey', hex: '#64758a', accentHex: '#c9cdd0' },
+  {
+    name: 'Core Black',
+    hex: '#2a2a2e',
+    accentHex: '#4a4a52',
+    textureUrl: '/models/textures/yeezy_core_black.jpg?v=1',
+  },
+  {
+    name: 'Stone',
+    hex: '#b8ad9c',
+    accentHex: '#817665',
+    textureUrl: '/models/textures/yeezy_stone.jpg?v=1',
+  },
+  {
+    name: 'Blue Grey',
+    hex: '#64758a',
+    accentHex: '#e3e6e8',
+    textureUrl: '/models/textures/yeezy_blue_grey.jpg?v=1',
+  },
 ];
 
 const SAMBA_COLORS = [
