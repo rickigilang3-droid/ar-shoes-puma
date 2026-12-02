@@ -4,6 +4,7 @@
   --muted: #777970;
   --line: rgba(21, 23, 19, 0.14);
   min-height: 100vh;
+  overflow-x: clip;
   color: var(--ink);
   background: var(--paper);
   font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
@@ -8299,5 +8300,75 @@
   }
   .legit-compare-cols {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   MOBILE & SMALL-SCREEN RESPONSIVE POLISH (360px - 640px)
+   ========================================================================== */
+.barcode-modal-card {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.shoe-qr-tools {
+  flex-wrap: wrap;
+}
+
+.shoe-photo-top-bar {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .store-header {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    padding-block: 0.65rem;
+  }
+
+  .store-header-scanner-btn {
+    padding: 0.42rem 0.68rem;
+    font-size: 0.62rem;
+  }
+
+  .shoe-detail-page .store-detail-counter {
+    display: none;
+  }
+
+  .shoe-detail-layout {
+    padding-inline: 1rem;
+  }
+
+  .shoe-facts-sidebar {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .barcode-modal-card {
+    padding: 1.15rem;
+    border-radius: 16px;
+  }
+
+  .barcode-scanner-viewport {
+    height: 210px;
+  }
+
+  .barcode-action-group {
+    grid-template-columns: 1fr;
+  }
+
+  .barcode-guided-footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 0.55rem;
+  }
+
+  .catalog-header .store-header-scanner-btn span:not(.scanner-icon) {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
