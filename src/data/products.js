@@ -717,9 +717,10 @@ export const shoes = [
     sizeNote: 'Ukuran standar Indonesia (panjang kaki CM tercantum pada tiap opsi).',
     sizeOptions: PUMA_MEN_SIZES,
     modelColors: [
-      { name: 'Suede klasik', hex: '#a66e3f', textureUrl: '/models/textures/puma_suede_classic.jpg' },
-      { name: 'Hitam', hex: '#282a29', textureUrl: '/models/textures/puma_suede_black.jpg' },
-      { name: 'Biru', hex: '#466b9c', textureUrl: '/models/textures/puma_suede_blue.jpg' },
+      { name: 'Merah Klasik', hex: '#c83743', accentHex: '#f0e4d4', textureUrl: '/models/textures/puma_suede_classic.jpg?v=2' },
+      { name: 'Hitam', hex: '#282a29', accentHex: '#f0e4d4', textureUrl: '/models/textures/puma_suede_black.jpg?v=2' },
+      { name: 'Biru', hex: '#254a96', accentHex: '#f0e4d4', textureUrl: '/models/textures/puma_suede_blue.jpg?v=2' },
+      { name: 'Hijau', hex: '#1d593c', accentHex: '#f0e4d4', textureUrl: '/models/textures/puma_suede_green.jpg?v=2' },
     ],
     description:
       'PUMA Suede dikenal lewat profil low-top sederhana, upper suede, dan Formstrip pada sisi sepatu. Model 3D ini membantu mengamati panel upper, tali, serta sol dari berbagai sudut.',
