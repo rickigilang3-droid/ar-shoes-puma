@@ -218,6 +218,7 @@ function App() {
             leftShoe={leftShoe}
             rightShoe={rightShoe}
             onBack={() => navigate('/')}
+            onOpenShoe={(id) => navigate(`/shoe/${encodeURIComponent(id)}`)}
             onSelectPair={(leftId, rightId) => navigate(`/compare?left=${encodeURIComponent(leftId)}&right=${encodeURIComponent(rightId)}`)}
           />
         </Suspense>
